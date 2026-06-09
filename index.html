@@ -4,740 +4,331 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart PDF & Image Tools</title>
-    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <style>
+        /* --- CSS VARIABLES FOR THEME SWITCHING --- */
+        :root {
+            --bg: #F8FAFF;
+            --card-bg: #ffffff;
+            --text-pri: #0D1B2A;
+            --text-sec: #78909C;
+            --border: #E3F2FD;
+            --dropzone-bg: #F0F8FF;
+        }
+        body.dark-mode {
+            --bg: #0D1B2A;
+            --card-bg: #132337;
+            --text-pri: #E8F4FD;
+            --text-sec: #90A4AE;
+            --border: #1A2F47;
+            --dropzone-bg: #0A1929;
+        }
+
+        /* --- GLOBAL STYLES --- */
         body {
             margin: 0;
             padding: 0;
-            background-color: #F8FAFF;
-            transition: background-color 0.3s ease;
+            background-color: var(--bg);
+            color: var(--text-pri);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
         }
-        /* Custom scrollbar styling for slick look */
-        ::-webkit-scrollbar {
-            width: 6px;
+        * { box-sizing: border-box; }
+        
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+
+        /* --- HEADER --- */
+        .header {
+            background: linear-gradient(135deg, #0D47A1 0%, #1976D2 60%, #42A5F5 100%);
+            padding: 24px 20px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(13,71,161,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #1976D2;
+        .header-title { color: #fff; font-weight: 800; font-size: 17px; }
+        .header-sub { color: rgba(255,255,255,0.7); font-size: 12px; margin-top: 2px; }
+        .icon-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
             border-radius: 10px;
+            color: #fff;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        /* --- CONTENT AREA --- */
+        .content { padding: 20px 16px 80px; }
+
+        /* --- HERO BANNER --- */
+        .hero {
+            border-radius: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0D47A1, #1565C0);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+        }
+        .hero-tags span {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 6px;
+            margin-top: 16px;
+        }
+
+        /* --- GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* --- CARDS --- */
+        .tool-card {
+            border-radius: 20px;
+            padding: 20px 16px;
+            cursor: pointer;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .tool-card:active { transform: scale(0.96); }
+        .tool-card .open-btn {
+            margin-top: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .stats-card {
+            margin-top: 20px;
+            border-radius: 16px;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+        }
+
+        /* --- TOOL VIEW STYLES --- */
+        .tool-view-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .dropzone {
+            border: 2px dashed #2196F3;
+            border-radius: 16px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--dropzone-bg);
+            margin-bottom: 16px;
+        }
+        .action-btn {
+            width: 100%;
+            padding: 14px 0;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #1565C0, #42A5F5);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(33,150,243,0.35);
+        }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 10px 0 14px;
+            display: flex;
+            justify-content: space-around;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-sec);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+        }
+        .nav-btn.active { color: #2196F3; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <div id="root"></div>
+    <div class="app-container">
+        
+        <div class="header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button id="backBtn" class="icon-btn" style="display: none;" onclick="goHome()">←</button>
+                <div>
+                    <div id="headerTitle" class="header-title">Smart PDF & Image Tools</div>
+                    <div id="headerSub" class="header-sub">4 powerful tools · Free forever</div>
+                </div>
+            </div>
+            <button class="icon-btn" onclick="toggleDarkMode()" id="themeToggle">🌙</button>
+        </div>
 
-    <script type="text/babel">
-        const { useState, useRef, useCallback } = React;
+        <div class="content" id="mainContent">
+            </div>
 
-        const COLORS = {
-          blue: "#1565C0",
-          blueLight: "#1976D2",
-          blueMid: "#42A5F5",
-          blueAccent: "#2196F3",
-          teal: "#00ACC1",
-          purple: "#7B1FA2",
-          orange: "#F57C00",
-          green: "#2E7D32",
-          surface: "#F8FAFF",
-          surfaceDark: "#0D1B2A",
-          cardDark: "#132337",
+        <div class="bottom-nav" id="bottomNav">
+            <button class="nav-btn active"><span style="font-size: 22px;">🏠</span>Home</button>
+            <button class="nav-btn"><span style="font-size: 22px;">📂</span>Recent</button>
+            <button class="nav-btn"><span style="font-size: 22px;">⚙️</span>Settings</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        const TOOL_CARDS = [
+          { id: "photo2pdf", label: "Photo → PDF", icon: "🖼️", desc: "Convert images to PDF", gradient: "linear-gradient(135deg, #1565C0, #42A5F5)", shadow: "#42A5F544" },
+          { id: "imgcompress", label: "Image Compressor", icon: "🗜️", desc: "Shrink images to KB", gradient: "linear-gradient(135deg, #00838F, #26C6DA)", shadow: "#26C6DA44" },
+          { id: "pdfcompress", label: "PDF Compressor", icon: "📄", desc: "Reduce PDF file size", gradient: "linear-gradient(135deg, #6A1B9A, #CE93D8)", shadow: "#CE93D844" },
+          { id: "passport", label: "Passport Photo", icon: "🪪", desc: "Standard passport sizes", gradient: "linear-gradient(135deg, #E65100, #FFB74D)", shadow: "#FFB74D44" },
+        ];
+
+        // --- DOM ELEMENTS ---
+        const mainContent = document.getElementById('mainContent');
+        const headerTitle = document.getElementById('headerTitle');
+        const headerSub = document.getElementById('headerSub');
+        const backBtn = document.getElementById('backBtn');
+        const bottomNav = document.getElementById('bottomNav');
+        const themeToggle = document.getElementById('themeToggle');
+
+        let isDark = false;
+
+        // --- FUNCTIONS ---
+        function toggleDarkMode() {
+            isDark = !isDark;
+            document.body.classList.toggle('dark-mode', isDark);
+            themeToggle.innerText = isDark ? "☀️" : "🌙";
+        }
+
+        function goHome() {
+            headerTitle.innerText = "Smart PDF & Image Tools";
+            headerSub.style.display = "block";
+            backBtn.style.display = "none";
+            bottomNav.style.display = "flex";
+            renderHome();
+        }
+
+        function openTool(toolId) {
+            const tool = TOOL_CARDS.find(t => t.id === toolId);
+            headerTitle.innerText = tool.label;
+            headerSub.style.display = "none";
+            backBtn.style.display = "flex";
+            bottomNav.style.display = "none";
+            
+            // Render the tool interface
+            mainContent.innerHTML = `
+                <div class="tool-view-container">
+                    <div style="display: flex; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+                        <div style="width: 48px; height: 48px; border-radius: 14px; background: ${tool.gradient}; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;">
+                            ${tool.icon}
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 16px;">${tool.label}</div>
+                            <div style="font-size: 12px; color: var(--text-sec);">${tool.desc}</div>
+                        </div>
+                    </div>
+
+                    <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size: 40px; margin-bottom: 8px;">📂</div>
+                        <div style="color: #2196F3; font-weight: 600;">Tap to upload file</div>
+                        <div style="font-size: 12px; color: var(--text-sec); margin-top: 4px;">Supports JPG, PNG, PDF</div>
+                        <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <div id="fileStatus" style="display:none; text-align:center; margin-bottom:16px; font-weight:bold; color:#4CAF50;">
+                        File Selected! Ready to process.
+                    </div>
+
+                    <button class="action-btn" onclick="alert('This is a frontend UI mockup! You would hook up your JavaScript processing library here.')">
+                        Start Processing
+                    </button>
+                </div>
+            `;
+        }
+
+        // Faux file handler for the tool views
+        window.handleFileSelect = function(event) {
+            if(event.target.files.length > 0) {
+                document.getElementById('fileStatus').style.display = "block";
+            }
         };
 
-        const TOOL_CARDS = [
-          {
-            id: "photo2pdf",
-            label: "Photo → PDF",
-            icon: "🖼️",
-            desc: "Convert images to PDF",
-            gradient: "linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)",
-            accent: "#42A5F5",
-          },
-          {
-            id: "imgcompress",
-            label: "Image Compressor",
-            icon: "🗜️",
-            desc: "Shrink images to KB",
-            gradient: "linear-gradient(135deg, #00838F 0%, #26C6DA 100%)",
-            accent: "#26C6DA",
-          },
-          {
-            id: "pdfcompress",
-            label: "PDF Compressor",
-            icon: "📄",
-            desc: "Reduce PDF file size",
-            gradient: "linear-gradient(135deg, #6A1B9A 0%, #CE93D8 100%)",
-            accent: "#CE93D8",
-          },
-          {
-            id: "passport",
-            label: "Passport Photo",
-            icon: "🪪",
-            desc: "Standard passport sizes",
-            gradient: "linear-gradient(135deg, #E65100 0%, #FFB74D 100%)",
-            accent: "#FFB74D",
-          },
-        ];
+        function renderHome() {
+            let cardsHTML = TOOL_CARDS.map(tool => `
+                <div class="tool-card" style="background: ${tool.gradient}; box-shadow: 0 6px 20px ${tool.shadow};" onclick="openTool('${tool.id}')">
+                    <div style="font-size: 32px; margin-bottom: 10px;">${tool.icon}</div>
+                    <div style="font-weight: 700; font-size: 14px;">${tool.label}</div>
+                    <div style="color: rgba(255,255,255,0.7); font-size: 11px; margin-top: 4px;">${tool.desc}</div>
+                    <div class="open-btn">Open →</div>
+                </div>
+            `).join('');
 
-        const PASSPORT_SIZES = [
-          { country: "🇮🇳 India", size: "35×45 mm", pixels: "413×531 px" },
-          { country: "🇺🇸 USA", size: "2×2 inch", pixels: "600×600 px" },
-          { country: "🇬🇧 UK", size: "35×45 mm", pixels: "413×531 px" },
-          { country: "🇨🇦 Canada", size: "50×70 mm", pixels: "590×827 px" },
-          { country: "🇦🇺 Australia", size: "35×45 mm", pixels: "413×531 px" },
-          { country: "🇩🇪 Germany", size: "35×45 mm", pixels: "413×531 px" },
-        ];
+            mainContent.innerHTML = `
+                <div class="hero">
+                    <div style="color: rgba(255,255,255,0.7); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600;">All-in-one</div>
+                    <div style="font-weight: 800; font-size: 22px; margin-top: 4px; line-height: 1.2;">Convert, Compress<br>& Create</div>
+                    <div style="color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 8px;">PDF tools, image compression, and passport photos — all offline.</div>
+                    <div class="hero-tags">
+                        <span>🔒 Offline</span>
+                        <span>⚡ Fast</span>
+                        <span>🆓 Free</span>
+                    </div>
+                </div>
 
-        function formatBytes(bytes) {
-          if (!bytes) return "—";
-          if (bytes < 1024) return bytes + " B";
-          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+                <div style="color: var(--text-sec); font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px;">Tools</div>
+                <div class="grid">
+                    ${cardsHTML}
+                </div>
+
+                <div class="stats-card">
+                    <div style="color: var(--text-sec); font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">Why Smart Tools?</div>
+                    <div class="grid" style="gap: 12px;">
+                        <div style="display: flex; gap: 10px;"><span style="font-size: 22px;">🔒</span><div><div style="font-weight: 700; font-size: 13px;">100% Offline</div><div style="font-size: 11px; color: var(--text-sec);">Files stay here</div></div></div>
+                        <div style="display: flex; gap: 10px;"><span style="font-size: 22px;">⚡</span><div><div style="font-weight: 700; font-size: 13px;">Instant</div><div style="font-size: 11px; color: var(--text-sec);">Real-time edit</div></div></div>
+                    </div>
+                </div>
+            `;
         }
 
-        function SizeBar({ original, compressed, dark }) {
-          const pct = original && compressed ? Math.round((1 - compressed / original) * 100) : 0;
-          return (
-            <div style={{ marginTop: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6, color: dark ? "#90CAF9" : "#555" }}>
-                <span>Original: <strong>{formatBytes(original)}</strong></span>
-                <span>Saved: <strong style={{ color: "#43A047" }}>{pct}%</strong></span>
-                <span>Result: <strong>{formatBytes(compressed)}</strong></span>
-              </div>
-              <div style={{ background: dark ? "#1E3A5F" : "#E3F2FD", borderRadius: 8, height: 10, overflow: "hidden" }}>
-                <div style={{
-                  width: `${100 - pct}%`,
-                  background: "linear-gradient(90deg, #1976D2, #42A5F5)",
-                  height: "100%",
-                  borderRadius: 8,
-                  transition: "width 0.6s ease",
-                }} />
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 4, color: dark ? "#64B5F6" : "#888" }}>
-                <span>Compressed</span>
-                <span>Original</span>
-              </div>
-            </div>
-          );
-        }
-
-        function DropZone({ onFile, accept, label, dark, icon }) {
-          const [hover, setHover] = useState(false);
-          const inputRef = useRef();
-          const handleDrop = useCallback((e) => {
-            e.preventDefault();
-            setHover(false);
-            const f = e.dataTransfer.files[0];
-            if (f) onFile(f);
-          }, [onFile]);
-          return (
-            <div
-              onClick={() => inputRef.current.click()}
-              onDragOver={(e) => { e.preventDefault(); setHover(true); }}
-              onDragLeave={() => setHover(false)}
-              onDrop={handleDrop}
-              style={{
-                border: `2px dashed ${hover ? "#2196F3" : dark ? "#1E4D7B" : "#BBDEFB"}`,
-                borderRadius: 16,
-                padding: "32px 20px",
-                textAlign: "center",
-                cursor: "pointer",
-                background: hover ? (dark ? "#0D2137" : "#E3F2FD") : (dark ? "#0A1929" : "#F0F8FF"),
-                transition: "all 0.2s",
-              }}
-            >
-              <div style={{ fontSize: 40, marginBottom: 8 }}>{icon || "📂"}</div>
-              <div style={{ color: dark ? "#90CAF9" : "#1565C0", fontWeight: 600, fontSize: 15 }}>{label}</div>
-              <div style={{ color: dark ? "#546E7A" : "#90A4AE", fontSize: 12, marginTop: 4 }}>Tap to browse or drag & drop</div>
-              <input ref={inputRef} type="file" accept={accept} style={{ display: "none" }} onChange={e => { if (e.target.files[0]) onFile(e.target.files[0]); }} />
-            </div>
-          );
-        }
-
-        function ActionButton({ onClick, label, icon, disabled, color, dark }) {
-          return (
-            <button
-              onClick={onClick}
-              disabled={disabled}
-              style={{
-                width: "100%",
-                padding: "14px 0",
-                borderRadius: 12,
-                border: "none",
-                background: disabled ? (dark ? "#1A3A5C" : "#B0BEC5") : (color || "linear-gradient(135deg, #1565C0, #42A5F5)"),
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: 15,
-                cursor: disabled ? "not-allowed" : "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-                transition: "transform 0.15s, box-shadow 0.15s",
-                boxShadow: disabled ? "none" : "0 4px 15px rgba(33,150,243,0.35)",
-              }}
-              onMouseDown={e => { if (!disabled) e.currentTarget.style.transform = "scale(0.97)"; }}
-              onMouseUp={e => { e.currentTarget.style.transform = "scale(1)"; }}
-            >
-              <span>{icon}</span> {label}
-            </button>
-          );
-        }
-
-        function Photo2PDF({ dark }) {
-          const [images, setImages] = useState([]);
-          const [pageSize, setPageSize] = useState("A4");
-          const [processing, setProcessing] = useState(false);
-          const [done, setDone] = useState(false);
-          const inputRef = useRef();
-
-          const addImages = (files) => {
-            const arr = Array.from(files).filter(f => f.type.startsWith("image/"));
-            arr.forEach(f => {
-              const url = URL.createObjectURL(f);
-              setImages(prev => [...prev, { id: Date.now() + Math.random(), name: f.name, url, size: f.size }]);
-            });
-          };
-
-          const remove = (id) => setImages(prev => prev.filter(i => i.id !== id));
-
-          const generate = () => {
-            setProcessing(true);
-            setTimeout(() => { setProcessing(false); setDone(true); }, 2200);
-          };
-
-          return (
-            <div>
-              <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-                {["A4", "Letter", "Custom"].map(s => (
-                  <button key={s} onClick={() => setPageSize(s)} style={{
-                    flex: 1, padding: "10px 0", borderRadius: 10, border: `2px solid ${pageSize === s ? "#2196F3" : (dark ? "#1E3A5F" : "#BBDEFB")}`,
-                    background: pageSize === s ? "#2196F3" : "transparent",
-                    color: pageSize === s ? "#fff" : (dark ? "#90CAF9" : "#1565C0"),
-                    fontWeight: 600, cursor: "pointer", fontSize: 13,
-                  }}>{s}</button>
-                ))}
-              </div>
-
-              <DropZone accept="image/*" label="Add images (JPG, PNG, WEBP)" dark={dark} icon="🖼️" onFile={f => addImages([f])} />
-              <button onClick={() => inputRef.current.click()} style={{
-                width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: `1px solid ${dark ? "#1E4D7B" : "#BBDEFB"}`,
-                background: "transparent", color: dark ? "#90CAF9" : "#1565C0", cursor: "pointer", fontWeight: 500, fontSize: 13,
-              }}>+ Add more images</button>
-              <input ref={inputRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={e => addImages(e.target.files)} />
-
-              {images.length > 0 && (
-                <div style={{ marginTop: 16 }}>
-                  <div style={{ color: dark ? "#90CAF9" : "#1565C0", fontWeight: 600, marginBottom: 8, fontSize: 13 }}>
-                    {images.length} image{images.length > 1 ? "s" : ""} selected
-                  </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                    {images.map((img) => (
-                      <div key={img.id} style={{ position: "relative", borderRadius: 10, overflow: "hidden", aspectRatio: "1" }}>
-                        <img src={img.url} alt={img.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                        <button onClick={() => remove(img.id)} style={{
-                          position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,0.6)", border: "none",
-                          borderRadius: "50%", color: "#fff", width: 22, height: 22, cursor: "pointer", fontSize: 12, lineHeight: "22px", padding: 0,
-                        }}>✕</button>
-                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,0.4)", fontSize: 10, color: "#fff", padding: "2px 4px" }}>
-                          {formatBytes(img.size)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div style={{ marginTop: 20 }}>
-                {done ? (
-                  <div>
-                    <div style={{ background: "linear-gradient(135deg, #1B5E20, #43A047)", borderRadius: 12, padding: 16, textAlign: "center", color: "#fff", marginBottom: 12 }}>
-                      <div style={{ fontSize: 28 }}>✅</div>
-                      <div style={{ fontWeight: 700, marginTop: 4 }}>PDF Created!</div>
-                      <div style={{ fontSize: 12, opacity: 0.85, marginTop: 2 }}>{images.length} page{images.length > 1 ? "s" : ""} · {pageSize} format</div>
-                    </div>
-                    <div style={{ display: "flex", gap: 10 }}>
-                      <ActionButton label="Download PDF" icon="⬇️" dark={dark} onClick={() => {}} />
-                      <button onClick={() => { setDone(false); setImages([]); }} style={{
-                        flex: 1, padding: "14px 0", borderRadius: 12, border: `2px solid ${dark ? "#1E4D7B" : "#BBDEFB"}`,
-                        background: "transparent", color: dark ? "#90CAF9" : "#1565C0", cursor: "pointer", fontWeight: 600,
-                      }}>New PDF</button>
-                    </div>
-                  </div>
-                ) : (
-                  <ActionButton
-                    label={processing ? "Generating PDF…" : "Generate PDF"}
-                    icon={processing ? "⏳" : "📄"}
-                    disabled={images.length === 0 || processing}
-                    dark={dark}
-                    onClick={generate}
-                  />
-                )}
-              </div>
-            </div>
-          );
-        }
-
-        function ImageCompressor({ dark }) {
-          const [file, setFile] = useState(null);
-          const [targetKB, setTargetKB] = useState(200);
-          const [processing, setProcessing] = useState(false);
-          const [result, setResult] = useState(null);
-
-          const handleFile = (f) => {
-            setFile(f);
-            setResult(null);
-          };
-
-          const compress = () => {
-            setProcessing(true);
-            setTimeout(() => {
-              const ratio = targetKB * 1024 / file.size;
-              const compressed = Math.min(file.size, Math.max(targetKB * 1024 * 0.9, file.size * (ratio < 1 ? ratio * 0.85 : 0.85)));
-              setResult({ original: file.size, compressed });
-              setProcessing(false);
-            }, 1800);
-          };
-
-          return (
-            <div>
-              <DropZone accept="image/jpeg,image/jpg,image/png,image/webp" label="Upload JPG, PNG, or WEBP" dark={dark} icon="🗜️" onFile={handleFile} />
-
-              {file && (
-                <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: dark ? "#0A1929" : "#E3F2FD" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 28 }}>🖼️</span>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: 14, color: dark ? "#E3F2FD" : "#0D47A1" }}>{file.name}</div>
-                      <div style={{ fontSize: 12, color: dark ? "#78909C" : "#78909C" }}>{formatBytes(file.size)}</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div style={{ marginTop: 20 }}>
-                <label style={{ display: "block", color: dark ? "#90CAF9" : "#1565C0", fontWeight: 600, marginBottom: 8, fontSize: 13 }}>
-                  Target size: <strong style={{ color: "#2196F3" }}>{targetKB} KB</strong>
-                </label>
-                <input type="range" min={10} max={2000} value={targetKB}
-                  onChange={e => setTargetKB(Number(e.target.value))}
-                  style={{ width: "100%", accentColor: "#2196F3" }}
-                />
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: dark ? "#546E7A" : "#90A4AE" }}>
-                  <span>10 KB</span><span>2000 KB</span>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                {[50, 100, 200, 500].map(kb => (
-                  <button key={kb} onClick={() => setTargetKB(kb)} style={{
-                    flex: 1, padding: "8px 0", borderRadius: 8, border: `1.5px solid ${targetKB === kb ? "#2196F3" : (dark ? "#1E3A5F" : "#BBDEFB")}`,
-                    background: targetKB === kb ? "#2196F3" : "transparent",
-                    color: targetKB === kb ? "#fff" : (dark ? "#90CAF9" : "#1565C0"),
-                    fontWeight: 600, cursor: "pointer", fontSize: 12,
-                  }}>{kb}KB</button>
-                ))}
-              </div>
-
-              {result && <SizeBar original={result.original} compressed={result.compressed} dark={dark} />}
-
-              <div style={{ marginTop: 20 }}>
-                <ActionButton
-                  label={processing ? "Compressing…" : result ? "Download Compressed" : "Compress Image"}
-                  icon={processing ? "⏳" : result ? "⬇️" : "🗜️"}
-                  disabled={!file || processing}
-                  dark={dark}
-                  onClick={result ? () => {} : compress}
-                />
-              </div>
-            </div>
-          );
-        }
-
-        function PDFCompressor({ dark }) {
-          const [file, setFile] = useState(null);
-          const [level, setLevel] = useState("Medium");
-          const [processing, setProcessing] = useState(false);
-          const [result, setResult] = useState(null);
-
-          const compress = () => {
-            setProcessing(true);
-            const ratios = { Low: 0.75, Medium: 0.5, High: 0.28 };
-            setTimeout(() => {
-              setResult({ original: file.size, compressed: Math.round(file.size * ratios[level]) });
-              setProcessing(false);
-            }, 2000);
-          };
-
-          return (
-            <div>
-              <DropZone accept="application/pdf" label="Upload PDF file" dark={dark} icon="📄" onFile={f => { setFile(f); setResult(null); }} />
-
-              {file && (
-                <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: dark ? "#0A1929" : "#EDE7F6" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 28 }}>📄</span>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: 14, color: dark ? "#CE93D8" : "#4A148C" }}>{file.name}</div>
-                      <div style={{ fontSize: 12, color: dark ? "#78909C" : "#78909C" }}>{formatBytes(file.size)}</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div style={{ marginTop: 20, marginBottom: 8 }}>
-                <label style={{ color: dark ? "#CE93D8" : "#6A1B9A", fontWeight: 600, fontSize: 13 }}>Compression Level</label>
-              </div>
-              <div style={{ display: "flex", gap: 10 }}>
-                {["Low", "Medium", "High"].map(l => (
-                  <button key={l} onClick={() => setLevel(l)} style={{
-                    flex: 1, padding: "12px 0", borderRadius: 12, border: `2px solid ${level === l ? "#7B1FA2" : (dark ? "#2D1B47" : "#CE93D8")}`,
-                    background: level === l ? "linear-gradient(135deg, #6A1B9A, #CE93D8)" : "transparent",
-                    color: level === l ? "#fff" : (dark ? "#CE93D8" : "#6A1B9A"),
-                    fontWeight: 700, cursor: "pointer",
-                  }}>
-                    <div style={{ fontSize: 18 }}>{l === "Low" ? "🔅" : l === "Medium" ? "⚡" : "🚀"}</div>
-                    <div style={{ fontSize: 12, marginTop: 2 }}>{l}</div>
-                    <div style={{ fontSize: 10, opacity: 0.8 }}>{l === "Low" ? "~25% off" : l === "Medium" ? "~50% off" : "~70% off"}</div>
-                  </button>
-                ))}
-              </div>
-
-              {result && <SizeBar original={result.original} compressed={result.compressed} dark={dark} />}
-
-              {result && (
-                <div style={{
-                  marginTop: 12, padding: 14, borderRadius: 12, textAlign: "center",
-                  background: "linear-gradient(135deg, #1B5E20, #43A047)", color: "#fff",
-                }}>
-                  <div style={{ fontSize: 22 }}>✅ Compressed successfully!</div>
-                  <div style={{ fontSize: 13, marginTop: 4, opacity: 0.9 }}>
-                    {formatBytes(result.original)} → {formatBytes(result.compressed)} saved {Math.round((1 - result.compressed / result.original) * 100)}%
-                  </div>
-                </div>
-              )}
-
-              <div style={{ marginTop: 20 }}>
-                <ActionButton
-                  label={processing ? "Compressing PDF…" : result ? "Download PDF" : "Compress PDF"}
-                  icon={processing ? "⏳" : result ? "⬇️" : "🚀"}
-                  disabled={!file || processing}
-                  dark={dark}
-                  color="linear-gradient(135deg, #6A1B9A, #AB47BC)"
-                  onClick={result ? () => {} : compress}
-                />
-              </div>
-            </div>
-          );
-        }
-
-        function PassportPhoto({ dark }) {
-          const [selected, setSelected] = useState(null);
-          const [file, setFile] = useState(null);
-          const [bgRemoved, setBgRemoved] = useState(false);
-          const [processing, setProcessing] = useState(false);
-          const [brightness, setBrightness] = useState(100);
-          const [contrast, setContrast] = useState(100);
-
-          const process = () => {
-            setProcessing(true);
-            setTimeout(() => { setBgRemoved(true); setProcessing(false); }, 2000);
-          };
-
-          return (
-            <div>
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ color: dark ? "#FFB74D" : "#E65100", fontWeight: 600, fontSize: 13, display: "block", marginBottom: 8 }}>
-                  Select Country Standard
-                </label>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  {PASSPORT_SIZES.map((s) => (
-                    <button key={s.country} onClick={() => setSelected(s)} style={{
-                      padding: "10px 12px", borderRadius: 10, textAlign: "left",
-                      border: `2px solid ${selected?.country === s.country ? "#F57C00" : (dark ? "#2D1A0A" : "#FFE0B2")}`,
-                      background: selected?.country === s.country ? "linear-gradient(135deg, #E65100, #FFB74D)" : (dark ? "#0A0A00" : "#FFF8E1"),
-                      color: selected?.country === s.country ? "#fff" : (dark ? "#FFB74D" : "#E65100"),
-                      cursor: "pointer",
-                    }}>
-                      <div style={{ fontWeight: 600, fontSize: 13 }}>{s.country}</div>
-                      <div style={{ fontSize: 11, opacity: 0.8, marginTop: 2 }}>{s.size}</div>
-                      <div style={{ fontSize: 10, opacity: 0.7 }}>{s.pixels}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <DropZone accept="image/*" label="Upload or capture photo" dark={dark} icon="🤳" onFile={f => { setFile(f); setBgRemoved(false); }} />
-
-              {file && (
-                <div style={{ marginTop: 16 }}>
-                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                    <div style={{
-                      width: 100, height: 130, borderRadius: 10, overflow: "hidden",
-                      border: `2px solid ${dark ? "#2D1A0A" : "#FFE0B2"}`,
-                      background: bgRemoved ? "#E3F2FD" : "transparent",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                    }}>
-                      <img
-                        src={URL.createObjectURL(file)}
-                        alt="passport"
-                        style={{
-                          width: "100%", height: "100%", objectFit: "cover",
-                          filter: `brightness(${brightness}%) contrast(${contrast}%)`,
-                          opacity: bgRemoved ? 1 : 0.7,
-                        }}
-                      />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ marginBottom: 12 }}>
-                        <label style={{ fontSize: 12, color: dark ? "#90CAF9" : "#555", display: "block", marginBottom: 4 }}>Brightness: {brightness}%</label>
-                        <input type="range" min={60} max={150} value={brightness} onChange={e => setBrightness(Number(e.target.value))} style={{ width: "100%", accentColor: "#F57C00" }} />
-                      </div>
-                      <div>
-                        <label style={{ fontSize: 12, color: dark ? "#90CAF9" : "#555", display: "block", marginBottom: 4 }}>Contrast: {contrast}%</label>
-                        <input type="range" min={60} max={150} value={contrast} onChange={e => setContrast(Number(e.target.value))} style={{ width: "100%", accentColor: "#F57C00" }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  {bgRemoved && (
-                    <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: dark ? "#0A1929" : "#E8F5E9", display: "flex", alignItems: "center", gap: 8 }}>
-                      <span>✅</span>
-                      <span style={{ fontSize: 13, color: dark ? "#A5D6A7" : "#1B5E20", fontWeight: 600 }}>Background removed</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div style={{ marginTop: 16, display: "flex", gap: 10 }}>
-                {!bgRemoved ? (
-                  <ActionButton
-                    label={processing ? "Removing BG…" : "Remove Background"}
-                    icon={processing ? "⏳" : "✂️"}
-                    disabled={!file || processing}
-                    dark={dark}
-                    color="linear-gradient(135deg, #E65100, #FFB74D)"
-                    onClick={process}
-                  />
-                ) : (
-                  <div style={{ flex: 1, display: "flex", gap: 10 }}>
-                    <ActionButton label="Save JPG" icon="🖼️" dark={dark} color="linear-gradient(135deg, #E65100, #FFB74D)" disabled={!selected} onClick={() => {}} />
-                    <ActionButton label="Print Sheet" icon="🖨️" dark={dark} color="linear-gradient(135deg, #1565C0, #42A5F5)" disabled={!selected} onClick={() => {}} />
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        }
-
-        function SmartPDFTools() {
-          const [dark, setDark] = useState(false);
-          const [activeTool, setActiveTool] = useState(null);
-
-          const bg = dark ? COLORS.surfaceDark : COLORS.surface;
-          const cardBg = dark ? COLORS.cardDark : "#fff";
-          const textPrimary = dark ? "#E8F4FD" : "#0D1B2A";
-          const textSecondary = dark ? "#546E7A" : "#78909C";
-
-          // Sync body background color with React theme state
-          React.useEffect(() => {
-              document.body.style.backgroundColor = bg;
-          }, [dark]);
-
-          const TOOL_COMPONENTS = {
-            photo2pdf: Photo2PDF,
-            imgcompress: ImageCompressor,
-            pdfcompress: PDFCompressor,
-            passport: PassportPhoto,
-          };
-
-          const ActiveComponent = activeTool ? TOOL_COMPONENTS[activeTool.id] : null;
-
-          return (
-            <div style={{
-              minHeight: "100vh",
-              background: bg,
-              fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
-              maxWidth: 430,
-              margin: "0 auto",
-              position: "relative",
-            }}>
-              {/* HEADER */}
-              <div style={{
-                background: "linear-gradient(135deg, #0D47A1 0%, #1976D2 60%, #42A5F5 100%)",
-                padding: "24px 20px 20px",
-                position: "sticky", top: 0, zIndex: 100,
-                boxShadow: "0 4px 20px rgba(13,71,161,0.35)",
-              }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    {activeTool && (
-                      <button onClick={() => setActiveTool(null)} style={{
-                        background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8,
-                        color: "#fff", cursor: "pointer", width: 34, height: 34, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center",
-                      }}>←</button>
-                    )}
-                    <div>
-                      <div style={{ color: "#fff", fontWeight: 800, fontSize: 17, letterSpacing: 0.3 }}>
-                        {activeTool ? activeTool.label : "Smart PDF & Image Tools"}
-                      </div>
-                      {!activeTool && (
-                        <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 1 }}>4 powerful tools · Free forever</div>
-                      )}
-                    </div>
-                  </div>
-                  <button onClick={() => setDark(d => !d)} style={{
-                    background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 10,
-                    color: "#fff", cursor: "pointer", width: 38, height: 38, fontSize: 18,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    {dark ? "☀️" : "🌙"}
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ padding: "20px 16px 80px" }}>
-                {!activeTool ? (
-                  <>
-                    {/* HERO BANNER */}
-                    <div style={{
-                      borderRadius: 20, padding: "20px 20px 20px",
-                      background: "linear-gradient(135deg, #0D47A1, #1565C0)",
-                      marginBottom: 24, position: "relative", overflow: "hidden",
-                    }}>
-                      <div style={{ position: "absolute", right: -20, top: -20, fontSize: 100, opacity: 0.08 }}>📁</div>
-                      <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, letterSpacing: 1, textTransform: "uppercase", fontWeight: 600 }}>All-in-one</div>
-                      <div style={{ color: "#fff", fontWeight: 800, fontSize: 22, marginTop: 4, lineHeight: 1.2 }}>
-                        Convert, Compress<br />& Create
-                      </div>
-                      <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>
-                        PDF tools, image compression, and passport photos — all offline, all private.
-                      </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-                        {["🔒 Offline", "⚡ Fast", "🆓 Free"].map(tag => (
-                          <span key={tag} style={{
-                            background: "rgba(255,255,255,0.15)", borderRadius: 20, padding: "4px 12px",
-                            color: "#fff", fontSize: 12, fontWeight: 600,
-                          }}>{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* TOOL CARDS */}
-                    <div style={{ marginBottom: 8 }}>
-                      <div style={{ color: textSecondary, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", marginBottom: 14 }}>Tools</div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                        {TOOL_CARDS.map((tool) => (
-                          <div key={tool.id} onClick={() => setActiveTool(tool)}
-                            style={{
-                              borderRadius: 20, padding: "20px 16px", cursor: "pointer",
-                              background: tool.gradient,
-                              boxShadow: `0 6px 20px ${tool.accent}44`,
-                              transition: "transform 0.2s, box-shadow 0.2s",
-                              position: "relative", overflow: "hidden",
-                            }}
-                          >
-                            <div style={{ position: "absolute", right: -10, bottom: -10, fontSize: 64, opacity: 0.12 }}>{tool.icon}</div>
-                            <div style={{ fontSize: 32, marginBottom: 10 }}>{tool.icon}</div>
-                            <div style={{ color: "#fff", fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>{tool.label}</div>
-                            <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 4 }}>{tool.desc}</div>
-                            <div style={{
-                              marginTop: 12, background: "rgba(255,255,255,0.2)", borderRadius: 8, padding: "5px 10px",
-                              color: "#fff", fontSize: 11, fontWeight: 600, display: "inline-block",
-                            }}>Open →</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* QUICK STATS */}
-                    <div style={{
-                      marginTop: 20, borderRadius: 16, padding: "16px 20px",
-                      background: cardBg, border: `1px solid ${dark ? "#1A2F47" : "#E3F2FD"}`,
-                    }}>
-                      <div style={{ color: textSecondary, fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 }}>Why Smart Tools?</div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                        {[
-                          { icon: "🔒", text: "100% Offline", sub: "Files never leave your device" },
-                          { icon: "⚡", text: "Instant", sub: "Real-time processing" },
-                          { icon: "🎨", text: "High Quality", sub: "Lossless where possible" },
-                          { icon: "📱", text: "Mobile First", sub: "Optimized for touch" },
-                        ].map(f => (
-                          <div key={f.text} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                            <span style={{ fontSize: 22 }}>{f.icon}</span>
-                            <div>
-                              <div style={{ fontWeight: 700, fontSize: 13, color: textPrimary }}>{f.text}</div>
-                              <div style={{ fontSize: 11, color: textSecondary, marginTop: 1 }}>{f.sub}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div style={{
-                    background: cardBg,
-                    borderRadius: 20,
-                    padding: 20,
-                    border: `1px solid ${dark ? "#1A2F47" : "#E3F2FD"}`,
-                    boxShadow: dark ? "none" : "0 4px 20px rgba(21,101,192,0.08)",
-                  }}>
-                    <div style={{
-                      display: "flex", alignItems: "center", gap: 12, marginBottom: 20,
-                      paddingBottom: 16, borderBottom: `1px solid ${dark ? "#1A2F47" : "#E3F2FD"}`,
-                    }}>
-                      <div style={{
-                        width: 48, height: 48, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center",
-                        background: activeTool.gradient, fontSize: 24, boxShadow: `0 4px 12px ${activeTool.accent}44`,
-                      }}>
-                        {activeTool.icon}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 16, color: textPrimary }}>{activeTool.label}</div>
-                        <div style={{ fontSize: 12, color: textSecondary }}>{activeTool.desc}</div>
-                      </div>
-                    </div>
-                    <ActiveComponent dark={dark} />
-                  </div>
-                )}
-              </div>
-
-              {/* BOTTOM NAV */}
-              {!activeTool && (
-                <div style={{
-                  position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)",
-                  width: "100%", maxWidth: 430,
-                  background: dark ? "#0D1B2A" : "#fff",
-                  borderTop: `1px solid ${dark ? "#1A2F47" : "#E3F2FD"}`,
-                  padding: "10px 0 14px",
-                  display: "flex", justifyContent: "space-around",
-                }}>
-                  {[
-                    { icon: "🏠", label: "Home" },
-                    { icon: "📂", label: "Recent" },
-                    { icon: "⚙️", label: "Settings" },
-                  ].map(({ icon, label }) => (
-                    <button key={label} style={{
-                      background: "none", border: "none", cursor: "pointer",
-                      display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "4px 16px",
-                      color: label === "Home" ? "#2196F3" : textSecondary,
-                    }}>
-                      <span style={{ fontSize: 22 }}>{icon}</span>
-                      <span style={{ fontSize: 10, fontWeight: label === "Home" ? 700 : 500 }}>{label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        }
-
-        const root = WebpackElement = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<SmartPDFTools />);
+        // Initialize Home View on Load
+        renderHome();
     </script>
 </body>
 </html>
